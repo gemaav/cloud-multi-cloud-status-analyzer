@@ -4,20 +4,22 @@ import { ok, bad } from './core-utils';
 import { MOCK_SERVICES, MOCK_SUMMARY } from "@shared/mock-data";
 export function userRoutes(app: Hono<{ Bindings: Env }>) {
   app.get('/api/status/summary', async (c) => {
-    // Returns only the consolidated regional summaries
     return ok(c, MOCK_SUMMARY);
   });
   app.get('/api/status/services', async (c) => {
     const provider = c.req.query('provider');
     const category = c.req.query('category');
+    const status = c.req.query('status');
     const search = c.req.query('search')?.toLowerCase();
-    // Data is already restricted in mock-data, but we ensure filtering works for the specific services
     let filtered = [...MOCK_SERVICES];
     if (provider && provider !== 'all') {
       filtered = filtered.filter(s => s.provider === provider);
     }
     if (category && category !== 'all') {
       filtered = filtered.filter(s => s.category === category);
+    }
+    if (status && status !== 'all') {
+      filtered = filtered.filter(s => s.status === status);
     }
     if (search) {
       filtered = filtered.filter(s =>
@@ -33,9 +35,8 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
       const body = await c.req.json();
       const message = body.message;
       if (!message || typeof message !== 'string') return bad(c, "Message text is required");
-      await new Promise(resolve => setTimeout(resolve, 800)); // Simulate NOC processing latency
+      await new Promise(resolve => setTimeout(resolve, 800));
       const normalized = message.toLowerCase().trim();
-      // Service Specific: PDB / Autonomous DB (OCI)
       if (normalized.includes('pdb') || normalized.includes('autonomous')) {
         const ociDb = MOCK_SERVICES.filter(s => s.provider === 'oci' && (s.name.includes('PDB') || s.name.includes('Autonomous')));
         const issues = ociDb.filter(d => d.status !== 'operational');
@@ -44,7 +45,6 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
         }
         return ok(c, { message: "All Oracle Cloud (OCI) Database services in Amsterdam are currently operational." });
       }
-      // Service Specific: VM / EC2
       if (normalized.includes('vm') || normalized.includes('ec2') || normalized.includes('compute')) {
         const compute = MOCK_SERVICES.filter(s => s.category === 'Compute');
         const issues = compute.filter(s => s.status !== 'operational');
@@ -53,7 +53,6 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
         }
         return ok(c, { message: "Compute infrastructure across Azure (WE), AWS (IE), and OCI (AMS) is nominal." });
       }
-      // Regional queries
       if (normalized.includes('amsterdam') || (normalized.includes('oci') && !normalized.includes('db'))) {
         const ams = MOCK_SERVICES.filter(s => s.regionDisplay === 'Amsterdam');
         const issue = ams.find(s => s.status !== 'operational');
@@ -69,7 +68,7 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
         const issue = we.find(s => s.status !== 'operational');
         return ok(c, { message: issue ? `West Europe (Azure) Node Alert: ${issue.name} is ${issue.status}. ${issue.message}` : "Azure West Europe nodes are fully operational." });
       }
-      return ok(c, { message: "I am the Cirsa Cloud NOC Assistant. I monitor Azure (West Europe), AWS (Ireland), and OCI (Amsterdam). You can ask about 'EC2 status', 'PDB health', or regional status for 'Amsterdam'." });
+      return ok(c, { message: "I am the Cirsa Cloud NOC Assistant. I monitor 45+ services across Azure (West Europe), AWS (Ireland), and OCI (Amsterdam). You can ask about 'EC2 status', 'PDB health', or 'Show degraded services'." });
     } catch (e) {
       return bad(c, "NOC AI processing failure");
     }
