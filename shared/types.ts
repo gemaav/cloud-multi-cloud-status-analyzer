@@ -5,13 +5,14 @@ export interface ApiResponse<T = unknown> {
 }
 export type CloudProvider = 'aws' | 'azure' | 'oci';
 export type ServiceStatus = 'operational' | 'degraded' | 'outage';
+export type ServiceCategory = 'Compute' | 'Storage' | 'Database' | 'Networking' | 'Security';
 export interface CloudService {
   id: string;
   provider: CloudProvider;
   region: string;
   regionDisplay?: string;
   name: string;
-  category: 'Compute' | 'Storage' | 'Database' | 'Networking' | 'Security';
+  category: ServiceCategory;
   status: ServiceStatus;
   lastUpdated: string;
   message?: string;
