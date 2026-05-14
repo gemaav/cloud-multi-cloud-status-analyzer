@@ -3,12 +3,13 @@ export interface ApiResponse<T = unknown> {
   data?: T;
   error?: string;
 }
-export type CloudProvider = 'aws' | 'azure';
+export type CloudProvider = 'aws' | 'azure' | 'oci';
 export type ServiceStatus = 'operational' | 'degraded' | 'outage';
 export interface CloudService {
   id: string;
   provider: CloudProvider;
   region: string;
+  regionDisplay?: string;
   name: string;
   category: 'Compute' | 'Storage' | 'Database' | 'Networking' | 'Security';
   status: ServiceStatus;
@@ -18,13 +19,13 @@ export interface CloudService {
 export interface StatusSummary {
   provider: CloudProvider;
   region: string;
+  regionDisplay: string;
   operational: number;
   degraded: number;
   outage: number;
   uptime24h: number; // percentage
   history: { timestamp: string; count: number }[];
 }
-// Minimal real-world chat example types (shared by frontend and worker)
 export interface User {
   id: string;
   name: string;

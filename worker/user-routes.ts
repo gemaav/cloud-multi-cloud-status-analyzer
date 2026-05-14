@@ -3,11 +3,9 @@ import type { Env } from './core-utils';
 import { ok, bad } from './core-utils';
 import { MOCK_SERVICES, MOCK_SUMMARY } from "@shared/mock-data";
 export function userRoutes(app: Hono<{ Bindings: Env }>) {
-  // CLOUD STATUS SUMMARY
   app.get('/api/status/summary', async (c) => {
     return ok(c, MOCK_SUMMARY);
   });
-  // CLOUD SERVICES DIRECTORY
   app.get('/api/status/services', async (c) => {
     const provider = c.req.query('provider');
     const category = c.req.query('category');
@@ -23,60 +21,46 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
       filtered = filtered.filter(s =>
         s.name.toLowerCase().includes(search) ||
         s.id.toLowerCase().includes(search) ||
-        s.region.toLowerCase().includes(search)
+        s.region.toLowerCase().includes(search) ||
+        s.regionDisplay?.toLowerCase().includes(search)
       );
     }
     return ok(c, filtered);
   });
-  // CHAT QUERY ENDPOINT
   app.post('/api/chat/query', async (c) => {
     try {
       const body = await c.req.json();
       const message = body.message;
-      if (!message || typeof message !== 'string') {
-        return bad(c, "Message text is required");
-      }
-      // Simulate network latency for a more natural assistant feel
-      await new Promise(resolve => setTimeout(resolve, 800));
+      if (!message || typeof message !== 'string') return bad(c, "Message text is required");
+      await new Promise(resolve => setTimeout(resolve, 600));
       const normalized = message.toLowerCase().trim();
-      // Check for status health keywords
-      if (normalized.includes('how') || normalized.includes('health') || normalized.includes('status') || normalized.includes('check')) {
-        const matching = MOCK_SERVICES.filter(s => 
-          normalized.includes(s.name.toLowerCase()) || 
-          normalized.includes(s.id.toLowerCase())
-        );
-        if (matching.length > 0) {
-          const res = matching.map(s => 
-            `${s.provider.toUpperCase()} ${s.name} (${s.id}) in ${s.region} is currently ${s.status.toUpperCase()}.${s.message ? ' Note: ' + s.message : ''}`
-          ).join('\n\n');
-          return ok(c, { message: res });
+      // Check OCI/Oracle specific
+      if (normalized.includes('oci') || normalized.includes('oracle')) {
+        const ociIssues = MOCK_SERVICES.filter(s => s.provider === 'oci' && s.status !== 'operational');
+        if (ociIssues.length > 0) {
+          return ok(c, { message: `I've detected ${ociIssues.length} issues on OCI. Specifically: ${ociIssues.map(i => i.name).join(', ')} in ${ociIssues[0].regionDisplay}.` });
         }
+        return ok(c, { message: "Oracle Cloud Infrastructure (OCI) is fully operational across all monitored regions (Amsterdam, Ireland)." });
       }
-      // Keyword: Issues / Degraded
-      if (normalized.includes('problem') || normalized.includes('issue') || normalized.includes('degraded') || normalized.includes('outage') || normalized.includes('down')) {
+      // Check Regional (Amsterdam/Ireland)
+      if (normalized.includes('amsterdam') || normalized.includes('ireland')) {
+        const target = normalized.includes('amsterdam') ? 'Amsterdam' : 'Ireland';
+        const regIssues = MOCK_SERVICES.filter(s => (s.regionDisplay?.includes(target) || s.region.includes(target.toLowerCase())) && s.status !== 'operational');
+        if (regIssues.length > 0) {
+          return ok(c, { message: `There are active alerts in the ${target} region affecting: ${regIssues.map(r => `${r.provider.toUpperCase()} ${r.name}`).join(', ')}.` });
+        }
+        return ok(c, { message: `All providers (AWS, Azure, OCI) in the ${target} region are currently nominal.` });
+      }
+      // Generic Status
+      if (normalized.includes('status') || normalized.includes('health') || normalized.includes('check')) {
         const issues = MOCK_SERVICES.filter(s => s.status !== 'operational');
-        if (issues.length === 0) {
-          return ok(c, { message: "All cloud systems are operating within normal parameters. No active incidents detected." });
+        if (issues.length > 0) {
+          return ok(c, { message: `Current NOC Alert: ${issues.length} services are degraded/outage. Major impact: ${issues[0].provider.toUpperCase()} ${issues[0].name}.` });
         }
-        const issuesList = issues.map(s => `[${s.provider.toUpperCase()}] ${s.name} is ${s.status.toUpperCase()}`).join(', ');
-        return ok(c, { message: `I have detected ${issues.length} active service issues: ${issuesList}. Check the Dashboard for detailed telemetry.` });
+        return ok(c, { message: "All systems are healthy. Cirsa Cloud NOC Dashboard reports 100% core service availability." });
       }
-      // Keyword: Region
-      if (normalized.includes('ireland') || normalized.includes('west europe') || normalized.includes('eu-west-1') || normalized.includes('westeurope')) {
-        const regionKey = normalized.includes('ireland') || normalized.includes('eu-west-1') ? 'eu-west-1' : 'westeurope';
-        const regionServices = MOCK_SERVICES.filter(s => s.region === regionKey);
-        const unhealthy = regionServices.filter(s => s.status !== 'operational');
-        if (unhealthy.length > 0) {
-          return ok(c, { message: `In ${regionKey}, there are currently ${unhealthy.length} services with alerts. Most notably: ${unhealthy[0].name}.` });
-        }
-        return ok(c, { message: `All services in ${regionKey} are currently operational.` });
-      }
-      // Fallback
-      return ok(c, { 
-        message: "I can help you monitor Azure (West Europe) and AWS (Ireland). Try asking: 'Is EC2 down?', 'Status of Azure SQL', or 'Show me all active issues'." 
-      });
+      return ok(c, { message: "I'm the NOC Assistant. I can check status for AWS, Azure, OCI, or specific regions like Amsterdam and Ireland. What can I check for you?" });
     } catch (e) {
-      console.error('Chat API Error:', e);
       return bad(c, "Failed to process chat query");
     }
   });
