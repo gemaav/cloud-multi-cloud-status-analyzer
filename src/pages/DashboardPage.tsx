@@ -1,17 +1,15 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, AlertTriangle, CheckCircle2, Cloud, RefreshCw, Clock, Globe, Zap, Database, Server, Shield, Network } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Activity, CheckCircle2, Globe, RefreshCw, Clock, Server, Database, Shield, Network, LucideIcon } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { api } from '@/lib/api-client';
-import type { StatusSummary, CloudService, CloudProvider, ServiceCategory } from '@shared/types';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, CartesianGrid, Legend } from 'recharts';
+import type { StatusSummary, CloudService, ServiceCategory } from '@shared/types';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Cell, CartesianGrid } from 'recharts';
 import { StatusBadge } from '@/components/StatusBadge';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-const CATEGORY_MAP: Record<ServiceCategory, { icon: any; color: string }> = {
+const CATEGORY_MAP: Record<ServiceCategory, { icon: LucideIcon; color: string }> = {
   Compute: { icon: Server, color: '#3b82f6' },
   Storage: { icon: Database, color: '#f59e0b' },
   Database: { icon: Database, color: '#8b5cf6' },
@@ -27,7 +25,31 @@ export function DashboardPage() {
     queryKey: ['all-services'],
     queryFn: () => api<CloudService[]>('/api/status/services'),
   });
-  const handleRefresh = () => { refSummary(); refServices(); };
+  const handleRefresh = () => { 
+    refSummary(); 
+    refServices(); 
+  };
+  const categoryHealth = useMemo(() => {
+    if (!services) return [];
+    const categories: ServiceCategory[] = ['Compute', 'Database', 'Storage', 'Networking', 'Security'];
+    return categories.map(cat => {
+      const subset = services.filter(s => s.category === cat);
+      const healthy = subset.filter(s => s.status === 'operational').length;
+      const score = subset.length > 0 ? (healthy / subset.length) * 100 : 100;
+      return { 
+        name: cat, 
+        score, 
+        total: subset.length, 
+        healthy, 
+        degraded: subset.filter(s => s.status === 'degraded').length, 
+        outage: subset.filter(s => s.status === 'outage').length, 
+        services: subset 
+      };
+    });
+  }, [services]);
+  const incidents = useMemo(() => {
+    return services?.filter(s => s.status !== 'operational') || [];
+  }, [services]);
   if (isSumLoading || isServLoading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
@@ -35,17 +57,8 @@ export function DashboardPage() {
       </div>
     );
   }
-  const incidents = services?.filter(s => s.status !== 'operational') || [];
-  const categories: ServiceCategory[] = ['Compute', 'Database', 'Storage', 'Networking', 'Security'];
-  const categoryHealth = categories.map(cat => {
-    const subset = services?.filter(s => s.category === cat) || [];
-    const healthy = subset.filter(s => s.status === 'operational').length;
-    const score = subset.length > 0 ? (healthy / subset.length) * 100 : 100;
-    return { name: cat, score, total: subset.length, healthy, degraded: subset.filter(s => s.status === 'degraded').length, outage: subset.filter(s => s.status === 'outage').length, services: subset };
-  });
   return (
     <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      {/* Header Section */}
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-border/50 pb-8">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-primary font-black uppercase tracking-widest text-xs">
@@ -58,27 +71,27 @@ export function DashboardPage() {
           <RefreshCw className="h-4 w-4 mr-2" /> Sync Global Nodes
         </Button>
       </div>
-      {/* Category-First Health Grid */}
       <div className="space-y-6">
         <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
           <Activity className="h-5 w-5 text-primary" /> Service Category Health
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {categoryHealth.map((cat) => {
-            const Config = CATEGORY_MAP[cat.name as ServiceCategory];
+            const config = CATEGORY_MAP[cat.name as ServiceCategory] || { icon: Globe, color: '#94a3b8' };
+            const Icon = config.icon;
             return (
               <Card key={cat.name} className="bg-card/40 border-border/50 shadow-soft hover:shadow-glow-lg transition-all duration-300">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-lg bg-primary/10">
-                        <Config.icon className="h-5 w-5 text-primary" />
+                        <Icon className="h-5 w-5 text-primary" />
                       </div>
                       <CardTitle className="text-lg font-black">{cat.name}</CardTitle>
                     </div>
                     <span className={cn(
                       "text-sm font-black font-mono px-2 py-0.5 rounded-full",
-                      cat.score === 100 ? "text-emerald-500 bg-emerald-500/10" : cat.score > 70 ? "text-amber-500 bg-amber-500/10" : "text-rose-500 bg-rose-500/10"
+                      cat.score === 100 ? "text-emerald-500 bg-emerald-500/10" : cat.score >= 90 ? "text-amber-500 bg-amber-500/10" : "text-rose-500 bg-rose-500/10"
                     )}>
                       {Math.round(cat.score)}%
                     </span>
@@ -104,7 +117,6 @@ export function DashboardPage() {
           })}
         </div>
       </div>
-      {/* Cross-Regional Performance Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           <h2 className="text-xl font-black uppercase tracking-tight">Regional Performance Metrics</h2>
@@ -113,7 +125,7 @@ export function DashboardPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categoryHealth} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={12} fontVariant="bold" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={12} fontWeight="bold" />
                   <YAxis domain={[0, 100]} axisLine={false} tickLine={false} fontSize={10} />
                   <Tooltip
                     cursor={{ fill: 'rgba(255,255,255,0.05)' }}
@@ -121,7 +133,7 @@ export function DashboardPage() {
                   />
                   <Bar dataKey="score" name="Aggregated Uptime" radius={[8, 8, 0, 0]} barSize={50}>
                     {categoryHealth.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={CATEGORY_MAP[entry.name as ServiceCategory].color} />
+                      <Cell key={`cell-${index}`} fill={CATEGORY_MAP[entry.name as ServiceCategory]?.color || '#94a3b8'} />
                     ))}
                   </Bar>
                 </BarChart>

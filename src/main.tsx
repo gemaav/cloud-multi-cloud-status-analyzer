@@ -15,6 +15,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ServicesPage } from '@/pages/ServicesPage';
 import { ChatPage } from '@/pages/ChatPage';
+import { HomePage } from '@/pages/HomePage';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -26,6 +27,11 @@ const queryClient = new QueryClient({
 const router = createBrowserRouter([
   {
     path: "/",
+    element: <HomePage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/dashboard",
     element: (
       <AppLayout container>
         <DashboardPage />

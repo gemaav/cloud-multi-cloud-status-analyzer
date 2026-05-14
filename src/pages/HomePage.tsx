@@ -1,4 +1,4 @@
-import { ShieldCheck, ArrowRight, Activity, Zap, Cloud, Database } from 'lucide-react'
+import { ShieldCheck, ArrowRight, Activity, Zap, Cloud } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
@@ -31,7 +31,7 @@ export function HomePage() {
             size="lg"
             className="btn-gradient px-10 h-16 text-xl font-black rounded-full hover:-translate-y-1 transition-all shadow-xl"
           >
-            <Link to="/">
+            <Link to="/dashboard">
               Access Terminal <ArrowRight className="ml-2 h-6 w-6" />
             </Link>
           </Button>

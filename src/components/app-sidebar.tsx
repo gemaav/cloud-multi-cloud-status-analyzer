@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutDashboard, Server, Info, ShieldCheck, MessagesSquare, Activity } from "lucide-react";
+import { LayoutDashboard, Server, MessagesSquare, Activity } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -32,8 +32,8 @@ export function AppSidebar(): JSX.Element {
           <SidebarGroupLabel className="px-4 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Global Ops</SidebarGroupLabel>
           <SidebarMenu className="px-2 mt-2">
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={location.pathname === "/"} tooltip="NOC Overview">
-                <Link to="/" className="flex items-center gap-3 py-6">
+              <SidebarMenuButton asChild isActive={location.pathname === "/dashboard"} tooltip="NOC Overview">
+                <Link to="/dashboard" className="flex items-center gap-3 py-6">
                   <LayoutDashboard className="size-5" />
                   <span className="font-semibold tracking-tight">NOC Overview</span>
                 </Link>
