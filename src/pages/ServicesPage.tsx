@@ -33,8 +33,8 @@ export function ServicesPage() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Service Directory</h1>
-        <p className="text-muted-foreground">Detailed status lookup across cloud ecosystems.</p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">CirsaCloud Service Directory</h1>
+        <p className="text-muted-foreground">Search the global status registry for cross-cloud service availability.</p>
       </div>
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm shadow-sm">
         <CardContent className="pt-6">
@@ -72,9 +72,6 @@ export function ServicesPage() {
                   <SelectItem value="Security">Security</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="icon">
-                <ArrowUpDown className="h-4 w-4" />
-              </Button>
             </div>
           </div>
         </CardContent>

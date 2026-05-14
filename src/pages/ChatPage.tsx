@@ -50,7 +50,7 @@ export function ChatPage() {
     "Networking Status"
   ];
   return (
-    <div className="flex flex-col h-[calc(100vh-12rem)] max-w-4xl mx-auto w-full">
+    <div className="flex flex-col h-[calc(100vh-8rem)] max-w-4xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">Consulta AI</h1>
         <p className="text-muted-foreground">Natural language status advisor for CirsaCloud infrastructure.</p>

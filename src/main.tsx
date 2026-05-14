@@ -14,6 +14,7 @@ import '@/index.css'
 import { AppLayout } from '@/components/layout/AppLayout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ServicesPage } from '@/pages/ServicesPage';
+import { ChatPage } from '@/pages/ChatPage';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -37,6 +38,15 @@ const router = createBrowserRouter([
     element: (
       <AppLayout container>
         <ServicesPage />
+      </AppLayout>
+    ),
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/chat",
+    element: (
+      <AppLayout container>
+        <ChatPage />
       </AppLayout>
     ),
     errorElement: <RouteErrorBoundary />,

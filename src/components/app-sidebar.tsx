@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutDashboard, Server, Info, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Server, Info, ShieldCheck, MessagesSquare } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -22,8 +22,8 @@ export function AppSidebar(): JSX.Element {
             <ShieldCheck className="h-5 w-5 text-white" />
           </div>
           <div className="flex flex-col">
-            <span className="text-sm font-bold tracking-tight text-foreground">CloudSentinel</span>
-            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest">NOC Console</span>
+            <span className="text-sm font-bold tracking-tight text-foreground">CirsaCloud Status</span>
+            <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-widest">Cloud Health Monitor</span>
           </div>
         </div>
       </SidebarHeader>
@@ -47,6 +47,14 @@ export function AppSidebar(): JSX.Element {
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={location.pathname === "/chat"} tooltip="Consulta Chat">
+                <Link to="/chat" className="flex items-center gap-3 py-6">
+                  <MessagesSquare className="size-5" />
+                  <span className="font-medium">Consulta Chat</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
@@ -54,7 +62,7 @@ export function AppSidebar(): JSX.Element {
         <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
           <Info className="h-4 w-4 text-muted-foreground" />
           <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-foreground">v1.0.4-stable</span>
+            <span className="text-[10px] font-bold text-foreground">v1.0.5-stable</span>
             <span className="text-[9px] text-muted-foreground">Region: Aggregated</span>
           </div>
         </div>
