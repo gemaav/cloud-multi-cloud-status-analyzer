@@ -1,16 +1,32 @@
-"use client"
 
-import { useTheme } from "next-themes"
+
+import { useState, useEffect } from 'react'
 import { Toaster as Sonner, toast } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+  const [sonnerTheme, setSonnerTheme] = useState<'light' | 'dark'>('light')
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isDark = document.documentElement.classList.contains('dark');
+    setSonnerTheme(isDark ? 'dark' : 'light');
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const observer = new MutationObserver(() => {
+      const isDark = document.documentElement.classList.contains('dark');
+      setSonnerTheme(isDark ? 'dark' : 'light');
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [])
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={sonnerTheme as any}
       className="toaster group"
       toastOptions={{
         classNames: {
