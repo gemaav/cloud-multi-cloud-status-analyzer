@@ -1,29 +1,26 @@
-
-
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Toaster as Sonner, toast } from "sonner"
-
 type ToasterProps = React.ComponentProps<typeof Sonner>
-
 const Toaster = ({ ...props }: ToasterProps) => {
   const [sonnerTheme, setSonnerTheme] = useState<'light' | 'dark'>('light')
-
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const isDark = document.documentElement.classList.contains('dark');
     setSonnerTheme(isDark ? 'dark' : 'light');
   }, [])
-
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const observer = new MutationObserver(() => {
-      const isDark = document.documentElement.classList.contains('dark');
-      setSonnerTheme(isDark ? 'dark' : 'light');
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
+    try {
+      const observer = new MutationObserver(() => {
+        const isDark = document.documentElement.classList.contains('dark');
+        setSonnerTheme(isDark ? 'dark' : 'light');
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      return () => observer.disconnect();
+    } catch (e) {
+      console.error('Sonner theme observer failed', e);
+    }
   }, [])
-
   return (
     <Sonner
       theme={sonnerTheme as any}
@@ -43,5 +40,4 @@ const Toaster = ({ ...props }: ToasterProps) => {
     />
   )
 }
-
 export { Toaster, toast }

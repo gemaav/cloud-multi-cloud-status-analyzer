@@ -1,3 +1,4 @@
+import React from 'react';
 import { ShieldCheck, ArrowRight, Activity, Zap, Cloud } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ThemeToggle } from '@/components/ThemeToggle'
