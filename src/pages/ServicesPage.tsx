@@ -63,9 +63,9 @@ export function ServicesPage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-black tracking-tighter text-foreground">Service Registry</h1>
-          <p className="text-muted-foreground font-medium flex items-center gap-2">
+          <div className="text-muted-foreground font-medium flex items-center gap-2 text-sm">
             Active Inventory: <Badge variant="secondary" className="font-mono">{services?.length || 0} Nodes</Badge>
-          </p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Button onClick={handleExport} variant="outline" size="sm" className="hidden sm:flex rounded-full border-primary/20 hover:bg-primary/5">
