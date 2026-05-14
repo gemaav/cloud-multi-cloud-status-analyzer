@@ -2,7 +2,7 @@ import type { CloudService, StatusSummary, ChatMessage } from './types';
 const now = new Array(24).fill(0).map((_, i) => {
   const d = new Date();
   d.setHours(d.getHours() - (23 - i));
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '00' });
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 });
 export const MOCK_SERVICES: CloudService[] = [
   // Azure - West Europe (Amsterdam Vicinity)
