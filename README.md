@@ -1,6 +1,6 @@
 # Cloudflare Workers React Template
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/gemaav/cloud-multi-cloud-status-analyzer)
 
 A production-ready full-stack template for Cloudflare Workers featuring a React frontend with Tailwind CSS, shadcn/ui components, TanStack Query, and a Hono-powered backend with Durable Objects for scalable state management. Includes entity-based architecture (Users, Chats, Messages) using a shared Global Durable Object for storage.
 
@@ -109,7 +109,7 @@ Assets served via Workers (SPA fallback).
 
 3. Set up custom domain/observability via Wrangler dashboard.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/gemaav/cloud-multi-cloud-status-analyzer)
 
 **Bindings**: Auto-configured `GlobalDurableObject` (SQLite DO). Migrations in `wrangler.jsonc`.
 
